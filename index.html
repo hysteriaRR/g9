@@ -670,7 +670,6 @@
       border: 1px solid var(--line);
       padding: 3px 14px;
       color: var(--muted);
-      transform: translateZ(46px);
       transition: color 0.3s ease, border-color 0.3s ease;
     }
 
@@ -743,7 +742,7 @@
     }
 
     .app[data-ready="1"] .scroll-hint {
-      animation: rise 1s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation: hintRise 1s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
 
     .app[data-ready="1"] .stage-corner {
@@ -767,6 +766,21 @@
       to {
         opacity: 1;
         transform: none;
+      }
+    }
+
+    /* the scroll hint is centered with translateX(-50%); a shared keyframe
+       ending at transform:none would clobber that and push it off-center,
+       so it gets its own keyframe that preserves the centering */
+    @keyframes hintRise {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(26px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(-50%);
       }
     }
 
@@ -897,23 +911,20 @@
     .row-panel {
       overflow: hidden;
       height: 0;
+      /* the clip box is 24px wider on each side than the row headers:
+         the first/last column's avatar decoration overhangs its card by
+         1.2x (~16-21px) and would otherwise be cut by overflow:hidden */
+      margin-left: -24px;
+      margin-right: -24px;
       transition: height 0.55s cubic-bezier(0.4, 0, 0.2, 1);
       border-top: 0 solid transparent;
     }
 
-    /* side/top padding gives avatar decorations room to breathe past the
-       card edge without being clipped by .row-panel's overflow:hidden;
-       the grids below pull back with negative margins so cards, servers
-       and the manifesto stay aligned with the row headers */
+    /* the inner side padding offsets the panel's -24px margins, so the
+       grids below sit exactly on the row-header alignment while the
+       edge decorations breathe inside the widened clip box */
     .row-panel-inner {
       padding: 26px 24px clamp(28px, 4vw, 52px);
-    }
-
-    .cards,
-    .servers,
-    .manifesto {
-      margin-left: -24px;
-      margin-right: -24px;
     }
 
     /* pgLang 8-dot circular loader */
@@ -1754,15 +1765,15 @@
         gap: 18px;
       }
 
-      .row-panel-inner {
-        padding: 20px 14px clamp(24px, 4vw, 40px);
+      /* same mechanism as desktop at mobile scale: 20px clip buffer,
+         20px inner padding to restore the header alignment */
+      .row-panel {
+        margin-left: -20px;
+        margin-right: -20px;
       }
 
-      .cards,
-      .servers,
-      .manifesto {
-        margin-left: -14px;
-        margin-right: -14px;
+      .row-panel-inner {
+        padding: 20px 20px clamp(24px, 4vw, 40px);
       }
 
       .nav-link {
@@ -1940,7 +1951,7 @@
       tagline: 'too niche 4 yall',
       est: 'EST. 2026',
       clock: true,               // bottom-right "SYS 00:00:00" hero clock
-      joinUrl: 'https://discord.gg/SNDtJmNTPe',
+      joinUrl: 'https://discord.com/invite/SNDtJmNTPe',
       joinLabel: 'JOIN',
       defaultTheme: 'dark',      // 'dark' | 'light' (pgLang paper) | 'auto'
 
@@ -2009,7 +2020,7 @@
          ids  : Discord user IDs. A member may appear in many groups.  */
       groups: [
         { title: 'GLORIFEYE', date: '001', ids: ['980439807396282408'] },
-        { title: 'ESOTERIQ', date: '002', ids: [] },
+        { title: 'ESOTERIQ', date: '002', ids: ['1255325345662373952'] },
         { title: 'OBSCURIST', date: '003', ids: [] },
         { title: 'LIMINAL', date: '004', ids: [] },
         { title: 'NOVITIATE', date: '005', ids: [] },
@@ -2018,7 +2029,7 @@
       /* ── 5. OPTIONAL per-member profile links ───────────────────
          Discord ID → URL opened when their card is clicked.           */
       userSubdomains: {
-        // '123456789012345678': 'https://your-site.example/me',
+        // '980439807396282408': 'https://mdma.top/n9',
       },
 
       /* ── 6. AFFILIATED SERVERS row ──────────────────────────────
@@ -2027,12 +2038,12 @@
       networkRow: { enabled: true, title: 'NETWORK', date: '006' },
       servers: [
         {
-          name: 'g9blunts #x11',
+          name: '#x11',
           tag: 'MAIN SV',
-          desc: 'upcoming',
-          icon: 'https://i.imgur.com/sYaLRdc.jpeg',
-          invite: 'https://discord.gg/SNDtJmNTPe',
-          guildId: '1584608872142995519',
+          desc: 'if you get it, you get it.',
+          icon: 'https://cdn.discordapp.com/icons/1584608872142995519/62d07d61640b26f24cc25dc198042746.webp?size=1024',
+          invite: 'https://discord.com/invite/SNDtJmNTPe',
+          guildId: '1363149523043750099',
           liveStats: true,
         },
       ],
@@ -2043,7 +2054,7 @@
         enabled: true,
         title: 'ABOUT',
         date: '007',
-        text: 'g9blunts is a [REDACTED] collective. Membership is [REDACTED]. Presence is live. EST. 2026.',
+        text: 'g9blunts is a [REDACTED] collective. too niche 4 yall. Membership is [REDACTED]. Presence is live. The roster is the [REDACTED]. EST. 2026.',
       },
 
       /* ── 8. MARQUEE BAND ──────────────────────────────────────── */
@@ -2064,11 +2075,11 @@
       footer: {
         line: 'UPCOMING.',
         socials: [
-          { label: 'DISCORD', url: 'https://discord.gg/SNDtJmNTPe' },
+          { label: 'DISCORD', url: 'https://discord.com/invite/SNDtJmNTPe' },
           // { label: 'X', url: 'https://x.com/...' },
         ],
         left: '© 2026 g9blunts',
-        right: 'POWERED BY BLUNTS',
+        right: 'POWERED BY X11',
       },
 
       /* ── 11. FEATURE SWITCHES ─────────────────────────────────── */
